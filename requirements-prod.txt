@@ -1,0 +1,40 @@
+# Production-only dependencies for CORBEL_ADAPTER_MODE=production
+# Keep requirements.txt lean so CORBEL_ADAPTER_MODE=dummy runs locally without GPU/infra packages.
+
+-r requirements.txt
+
+# Native Google Gemini chat model support (preserves tool-call thought signatures)
+langchain-google-genai>=2.1.0,<5.0.0
+
+# Pure-Python PDF text extraction fallback when CORBEL_DOCLING_URL=local
+pypdf>=5.0.0,<7.0.0
+
+# Production observability (OpenTelemetry SDK + OTLP exporter + auto-instrumentation)
+opentelemetry-sdk>=1.30.0,<2.0.0
+opentelemetry-exporter-otlp-proto-http>=1.30.0,<2.0.0
+opentelemetry-instrumentation-fastapi>=0.51b0
+opentelemetry-instrumentation-httpx>=0.51b0
+opentelemetry-instrumentation-redis>=0.51b0
+opentelemetry-instrumentation-psycopg>=0.51b0
+opentelemetry-instrumentation-logging>=0.51b0
+
+# Arize Phoenix / OpenInference LLM & LangGraph tracing (prompts, tool calls, RAG, evals)
+openinference-instrumentation-langchain>=0.1.30
+arize-phoenix-client>=1.0.0
+
+# PostgreSQL + pgvector LangGraph checkpointing & long-term memory store
+psycopg[binary,pool]>=3.2.0,<4.0.0
+langgraph-checkpoint-postgres>=2.0.10,<4.0.0
+
+# Qdrant hybrid vector search (dense + BM25 sparse + RRF + scalar quantization)
+qdrant-client[fastembed]>=1.13.0,<2.0.0
+
+# Redis Stack (Streams ingestion queue, corpus_epoch counters, RedisVL semantic cache)
+redis>=5.2.0,<6.0.0
+redisvl>=0.4.0,<1.0.0
+
+# S3 / MinIO raw document storage
+boto3>=1.36.0,<2.0.0
+
+# Optional reranker / web search / Docling client support
+# (httpx is already in requirements.txt for Docling Serve, Tavily/Brave, and Cohere/TEI rerankers)

@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corbel v17 — Governed Enterprise AI Workspace</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #0f172a;
+      --border: #263348;
+      --border-strong: #3b4c68;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.38);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.12);
+      --violet-border: rgba(167, 139, 250, 0.42);
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.12);
+      --emerald-border: rgba(52, 211, 153, 0.38);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --red-border: rgba(248, 113, 113, 0.42);
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    /* Header */
+    header {
+      min-height: 60px;
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: #fff;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-soft);
+      white-space: nowrap;
+    }
+    .pill.cyan { background: var(--cyan-bg); border-color: var(--cyan-border); color: var(--cyan); }
+    .pill.violet { background: var(--violet-bg); border-color: var(--violet-border); color: var(--violet); }
+    .pill.emerald { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .pill.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .pill.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    .header-center {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .identity-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 10px; border-radius: 8px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .identity-bar .mono { font-family: var(--mono); color: var(--cyan); font-weight: 600; }
+    .scope-list { display: flex; gap: 4px; flex-wrap: wrap; max-width: 340px; }
+    .scope-chip {
+      font-family: var(--mono); font-size: 10px; padding: 1px 6px;
+      border-radius: 4px; background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* Form Controls */
+    input, select, textarea, button {
+      font-family: inherit; font-size: 13px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-3); color: var(--text);
+      padding: 7px 10px; outline: none; transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    textarea { resize: vertical; line-height: 1.45; }
+    button {
+      cursor: pointer; background: var(--surface-2); font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-3); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--primary); border-color: var(--cyan); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.violet-btn { background: #6d28d9; border-color: var(--violet); color: #fff; }
+    button.violet-btn:hover:not(:disabled) { background: #5b21b6; }
+    button.emerald-btn { background: #059669; border-color: var(--emerald); color: #fff; }
+    button.emerald-btn:hover:not(:disabled) { background: #047857; }
+    button.approve-btn { background: #15803d; border-color: var(--emerald); color: #fff; }
+    button.danger-btn { background: #991b1b; border-color: var(--red); color: #fff; }
+    button.sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Auth Bar (collapsible) */
+    .auth-panel {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .auth-panel input[type="password"], .auth-panel input[type="text"] {
+      flex: 1; min-width: 260px; font-family: var(--mono); font-size: 12px;
+    }
+    .dev-controls {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-left: 10px; border-left: 1px solid var(--border-strong);
+    }
+
+    /* Main Shell */
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      overflow: hidden;
+    }
+
+    /* Left Navigation Rail */
+    nav.sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .nav-section-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); padding: 8px 10px 4px; font-weight: 700;
+    }
+    .nav-btn {
+      width: 100%; justify-content: flex-start; text-align: left;
+      padding: 10px 12px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--text-soft); font-weight: 600; font-size: 13px;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+    .nav-btn.active.docs-tab { background: var(--cyan-bg); border-color: var(--cyan-border); color: var(--cyan); }
+    .nav-btn.active.skills-tab { background: var(--violet-bg); border-color: var(--violet-border); color: var(--violet); }
+    .nav-btn.active.memory-tab { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-chat { background: #60a5fa; }
+    .dot-docs { background: var(--cyan); }
+    .dot-skills { background: var(--violet); }
+    .dot-memory { background: var(--emerald); }
+
+    .nav-footer {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* Tab Views */
+    .main-stage {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .tab-view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* Chat & HITL View */
+    .chat-layout {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      overflow: hidden;
+    }
+    .thread-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); font-weight: 700;
+    }
+    .thread-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .thread-item {
+      padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-3); cursor: pointer; font-family: var(--mono); font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .thread-item.active { border-color: var(--cyan); background: var(--cyan-bg); color: var(--cyan); }
+
+    .chat-main {
+      display: flex; flex-direction: column; overflow: hidden; background: var(--bg);
+    }
+    .chat-topbar {
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .skill-pinner {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .skill-pinner label { font-size: 12px; color: var(--violet); font-weight: 600; }
+
+    .messages {
+      flex: 1; padding: 20px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg {
+      max-width: 82%; padding: 11px 15px; border-radius: 10px;
+      line-height: 1.5; font-size: 14px; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .msg.system {
+      align-self: center; max-width: 92%;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      color: var(--text-soft); font-size: 12px;
+    }
+    .msg.error {
+      align-self: center; max-width: 92%;
+      background: var(--red-bg); border: 1px solid var(--red-border);
+      color: var(--red); font-size: 13px;
+    }
+
+    /* Inline HITL Card */
+    .hitl-card {
+      margin: 0 20px 14px; padding: 14px 16px; border-radius: var(--radius);
+      background: var(--amber-bg); border: 1px solid var(--amber-border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hitl-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .hitl-title { font-weight: 700; color: var(--amber); font-size: 13px; }
+    .hitl-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .hitl-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hitl-row pre {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      overflow-x: auto; white-space: pre-wrap;
+    }
+    .hitl-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .composer {
+      padding: 12px 18px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: center;
+    }
+    .composer input { flex: 1; padding: 10px 12px; }
+
+    /* Two-column Content Tabs (Docs/RAG, Skills, Memory) */
+    .scroll-view {
+      width: 100%; overflow-y: auto; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .separation-banner {
+      padding: 12px 16px; border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 13px; line-height: 1.4;
+    }
+    .separation-banner.docs-banner {
+      background: var(--cyan-bg); border: 1px solid var(--cyan-border); color: var(--text);
+    }
+    .separation-banner.skills-banner {
+      background: var(--violet-bg); border: 1px solid var(--violet-border); color: var(--text);
+    }
+    .separation-banner.memory-banner {
+      background: var(--emerald-bg); border: 1px solid var(--emerald-border); color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(310px, 420px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 13px; font-weight: 700; color: var(--text-soft); }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .status-box {
+      padding: 10px 12px; border-radius: 8px; font-size: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .status-box.ok { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .status-box.queued { background: var(--cyan-bg); border-color: var(--cyan-border); color: var(--cyan); }
+    .status-box.err { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    /* Cards List (RAG results, Skills, Memories) */
+    .item-grid { display: flex; flex-direction: column; gap: 10px; }
+    .result-card {
+      background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .result-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .result-text { font-size: 13px; line-height: 1.5; color: var(--text-soft); white-space: pre-wrap; }
+    .empty-state { color: var(--muted); font-size: 13px; font-style: italic; padding: 8px 0; }
+    .mono { font-family: var(--mono); }
+
+    /* Approvals & Audit Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 94vw);
+      background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow); z-index: 50;
+      display: flex; flex-direction: column;
+    }
+    .drawer-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      nav.sidebar { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); padding: 8px; }
+      .nav-section-label, .nav-footer { display: none; }
+      .chat-layout { grid-template-columns: 1fr; }
+      .thread-sidebar { display: none; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Session & Auth Header -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-logo">C</div>
+      <span class="brand-title">Corbel v17</span>
+      <span class="pill cyan" id="versionBadge">API v0.17.0</span>
+    </div>
+
+    <div class="header-center">
+      <div class="identity-bar" id="identityBar">
+        <span style="color: var(--muted);">Tenant:</span>
+        <span class="mono" id="idTenant">—</span>
+        <span style="color: var(--muted);">User:</span>
+        <span class="mono" id="idUser">unauthenticated</span>
+        <div class="scope-list" id="idScopes"></div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="sm" id="toggleAuthBtn" onclick="toggleAuthPanel()">JWT Auth</button>
+      <button class="sm" id="drawerBtn" onclick="openDrawer()">
+        <span>Approvals &amp; Audit</span>
+        <span class="pill amber hidden" id="pendingCountBadge">0</span>
+      </button>
+      <button class="sm" id="themeBtn" onclick="toggleTheme()">Light</button>
+    </div>
+  </header>
+
+  <!-- Collapsible Auth & Dev Token Bar -->
+  <div class="auth-panel" id="authPanel">
+    <input type="password" id="jwtInput" aria-label="Bearer JWT token" placeholder="Paste Bearer JWT token (stored in sessionStorage only)..." autocomplete="off" />
+    <button class="primary sm" onclick="applyManualJwt()">Apply JWT</button>
+    <button class="sm" onclick="clearJwt()">Clear</button>
+
+    <!-- Shown ONLY when CORBEL_DEV_MODE=true is detected -->
+    <div class="dev-controls hidden" id="devTokenControls">
+      <span class="pill amber">DEV MODE</span>
+      <select id="personaSelect" aria-label="Dev JWT Persona">
+        <option value="operator">Operator (chat, docs, skills:write, mcp)</option>
+        <option value="admin">Admin (skills:admin, mcp:admin, audit:read, docs)</option>
+        <option value="approver">Approver (hitl:approve, audit:read)</option>
+        <option value="analyst">Read-Only Analyst (chat:run, docs:read, mcp:read)</option>
+      </select>
+      <button class="sm primary" onclick="mintDevToken()">Mint Dev Token</button>
+    </div>
+  </div>
+
+  <!-- Application Shell -->
+  <div class="app-shell">
+    <!-- Left Navigation -->
+    <nav class="sidebar" aria-label="Primary Navigation">
+      <div class="nav-section-label">Workspace</div>
+      <button class="nav-btn active" id="nav-chat" onclick="switchTab('chat')">
+        <span class="nav-dot dot-chat"></span>
+        <span>Chat &amp; HITL</span>
+      </button>
+      <button class="nav-btn docs-tab" id="nav-docs" onclick="switchTab('docs')">
+        <span class="nav-dot dot-docs"></span>
+        <span>Documents &amp; RAG</span>
+      </button>
+      <button class="nav-btn skills-tab" id="nav-skills" onclick="switchTab('skills')">
+        <span class="nav-dot dot-skills"></span>
+        <span>Skill Builder</span>
+      </button>
+      <button class="nav-btn memory-tab" id="nav-memory" onclick="switchTab('memory')">
+        <span class="nav-dot dot-memory"></span>
+        <span>Long-Term Memory</span>
+      </button>
+
+      <div class="nav-footer">
+        <div class="nav-section-label" style="padding-left:2px;">Governance</div>
+        <button class="nav-btn" onclick="openDrawer()">
+          <span>Approvals &amp; Audit</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <!-- TAB 1: Chat & HITL Workspace -->
+      <section class="tab-view active" id="tab-chat">
+        <div class="chat-layout">
+          <aside class="thread-sidebar">
+            <div class="section-head">
+              <span>Threads</span>
+              <button class="sm primary" onclick="createNewThread()">+ New</button>
+            </div>
+            <ul class="thread-list" id="threadList">
+              <li class="empty-state">No threads yet</li>
+            </ul>
+
+            <div class="section-head">
+              <span>Allowlisted MCP</span>
+            </div>
+            <div class="card" style="padding:10px; gap:8px;">
+              <select id="mcpServerSelect" aria-label="MCP Server">
+                <option value="rag">rag (Hybrid RAG Search)</option>
+                <option value="comms">comms (Workspace Comms)</option>
+              </select>
+              <button class="sm primary" onclick="connectMcpServer()">Connect MCP</button>
+              <div id="mcpStatus" class="empty-state" style="padding:0;">Requires mcp:admin scope</div>
+            </div>
+
+            <div class="section-head">
+              <span>Thread Files</span>
+              <button class="sm" onclick="refreshThreadFiles()">Refresh</button>
+            </div>
+            <div class="card" style="padding:10px; gap:6px;">
+              <div style="font-size:11px; color:var(--muted);">/docs (read-only)</div>
+              <div id="threadDocsList" class="empty-state" style="padding:0;">None</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:4px;">/work (artifacts)</div>
+              <div id="threadWorkList" class="empty-state" style="padding:0;">None</div>
+            </div>
+          </aside>
+
+          <div class="chat-main">
+            <div class="chat-topbar">
+              <div class="row">
+                <span style="font-size:12px; color:var(--muted);">Active Thread:</span>
+                <span class="pill mono" id="activeThreadBadge">none</span>
+                <button class="sm" onclick="refreshPendingForActiveThread()">Check Pending</button>
+              </div>
+              <div class="skill-pinner">
+                <label for="pinnedSkillSelect">Pinned Skill:</label>
+                <select id="pinnedSkillSelect" onchange="onPinnedSkillChanged()">
+                  <option value="">None (catalog progressive disclosure)</option>
+                </select>
+                <span class="pill violet hidden" id="pinnedSkillBadge"></span>
+              </div>
+            </div>
+
+            <div class="messages" id="chatMessages">
+              <div class="msg system">Authenticate with a Bearer JWT (or Mint Dev Token in dev mode) and start a thread to chat.</div>
+            </div>
+
+            <!-- Inline HITL Approval Card -->
+            <div class="hitl-card hidden" id="hitlCard">
+              <div class="hitl-header">
+                <span class="hitl-title">Human-in-the-Loop Approval Required (Separation of Duties)</span>
+                <span class="pill amber" id="hitlStatusPill">pending</span>
+              </div>
+              <div id="hitlActionsContainer" class="item-grid"></div>
+              <div class="hitl-actions">
+                <button class="approve-btn sm" onclick="submitHitlDecisions()">Submit Decisions (/resume)</button>
+                <button class="sm" onclick="setAllHitlDecisions('approve')">Approve All</button>
+                <button class="sm" onclick="setAllHitlDecisions('reject')">Reject All</button>
+                <button class="danger-btn sm" onclick="abortActiveThread()">Abort Thread (/abort)</button>
+              </div>
+            </div>
+
+            <form class="composer" onsubmit="sendChatTurn(event)">
+              <input type="text" id="chatInput" aria-label="Chat message" placeholder="Send a message to Corbel (optional pinned skill applied automatically)..." autocomplete="off" />
+              <button type="submit" class="primary" id="chatSendBtn">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Documents & Hybrid RAG (Strictly Separate from Skills) -->
+      <section class="tab-view" id="tab-docs">
+        <div class="scroll-view">
+          <div class="separation-banner docs-banner">
+            <div>
+              <strong>RAG Reference Documents Only</strong> — Files uploaded here are parsed by Docling v2 2B and indexed into the tenant hybrid vector corpus.
+              <span style="color: var(--cyan);">Agent SKILL.md playbooks are rejected (422) here; use the Skill Builder tab instead.</span>
+            </div>
+            <span class="pill cyan">POST /documents/ingest &amp; /rag/query</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Document Upload Card -->
+            <div class="card">
+              <h2>
+                <span class="nav-dot dot-docs"></span>
+                <span>Ingest Reference Document</span>
+              </h2>
+              <div class="field">
+                <label for="ragDocFile">Select RAG Document (.pdf, .txt, .md, .docx)</label>
+                <input type="file" id="ragDocFile" />
+              </div>
+              <div class="field">
+                <label for="ragDocId">Optional Document ID (doc_id)</label>
+                <input type="text" id="ragDocId" placeholder="e.g. policy-2026-v1 (auto-generated if blank)" />
+              </div>
+              <div class="row">
+                <label class="row" style="font-size:12px; color:var(--text-soft); cursor:pointer;">
+                  <input type="checkbox" id="ragAsyncToggle" />
+                  <span>Enqueue asynchronously (202 Accepted)</span>
+                </label>
+              </div>
+              <button class="primary" id="ingestDocBtn" onclick="ingestDocument()">Upload &amp; Index Document</button>
+              <div class="status-box hidden" id="ingestStatusBox"></div>
+            </div>
+
+            <!-- Hybrid RAG Query Tester -->
+            <div class="card">
+              <h2>
+                <span class="nav-dot dot-docs"></span>
+                <span>Hybrid RAG Query Tester</span>
+              </h2>
+              <form class="row" onsubmit="runRagQuery(event)">
+                <input type="text" id="ragQueryInput" aria-label="Hybrid RAG search query" style="flex:1;" placeholder="Query tenant corpus (Dense + BM25 + RRF + CRAG)..." />
+                <select id="ragTopK" aria-label="top_k">
+                  <option value="3">top_k=3</option>
+                  <option value="5" selected>top_k=5</option>
+                  <option value="10">top_k=10</option>
+                </select>
+                <button type="submit" class="primary" id="ragQueryBtn">Search</button>
+              </form>
+
+              <div class="row hidden" id="ragTelemetryRow">
+                <span class="pill" id="ragCacheBadge">cache_hit: false</span>
+                <span class="pill cyan" id="ragEpochBadge">corpus_epoch: 0</span>
+                <span class="pill" id="ragAttemptsBadge">attempts: 0</span>
+                <span class="pill" id="ragGroundedBadge">grounded: false</span>
+                <span class="pill amber hidden" id="ragWebBadge">web_fallback_used</span>
+              </div>
+
+              <div class="status-box err hidden" id="ragErrorBox"></div>
+              <div class="item-grid" id="ragResultsList">
+                <div class="empty-state">Run a query to inspect ranked chunks, provenance, RRF scores, and CRAG metadata.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Skill Builder (Strictly Separate from Documents) -->
+      <section class="tab-view" id="tab-skills">
+        <div class="scroll-view">
+          <div class="separation-banner skills-banner">
+            <div>
+              <strong>Agent Skill Playbooks Only</strong> — Skills define governed agent instructions and progressive-disclosure capabilities.
+              <span style="color: var(--violet);">Skills are stored in the Skill Registry and are NEVER indexed as RAG document chunks.</span>
+            </div>
+            <span class="pill violet">POST /skills &amp; /skills/import</span>
+          </div>
+
+          <div class="grid-2">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <!-- Create Skill Form -->
+              <div class="card">
+                <h2>
+                  <span class="nav-dot dot-skills"></span>
+                  <span>Create / Update Skill</span>
+                </h2>
+                <div class="field">
+                  <label for="skillName">Skill Name (lowercase alphanumeric + hyphens)</label>
+                  <input type="text" id="skillName" placeholder="e.g. financial-audit" />
+                </div>
+                <div class="field">
+                  <label for="skillDesc">Short Description (shown in progressive catalog)</label>
+                  <input type="text" id="skillDesc" placeholder="Audit financial tables and cite exact page numbers." />
+                </div>
+                <div class="field">
+                  <label for="skillInstructions">Instructions (Markdown — injected ONLY when pinned)</label>
+                  <textarea id="skillInstructions" rows="5" placeholder="1. Verify all column totals.&#10;2. Cite exact doc_id and page number."></textarea>
+                </div>
+                <div class="row">
+                  <div class="field" style="flex:1;">
+                    <label for="skillTools">Allowed Tools (comma-separated)</label>
+                    <input type="text" id="skillTools" placeholder="rag_rag_search, list_workspace_docs" />
+                  </div>
+                  <div class="field">
+                    <label for="skillVisibility">Visibility</label>
+                    <select id="skillVisibility">
+                      <option value="personal">personal (skills:write)</option>
+                      <option value="tenant">tenant (skills:admin)</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="violet-btn" onclick="createSkill()">Save Skill Playbook</button>
+                <div class="status-box hidden" id="skillFormStatus"></div>
+              </div>
+
+              <!-- Import Skill Bundle -->
+              <div class="card">
+                <h2>
+                  <span class="nav-dot dot-skills"></span>
+                  <span>Import Skill Bundle (.md or .zip)</span>
+                </h2>
+                <div class="field">
+                  <label for="skillImportFile">Select SKILL.md or packaged .zip archive</label>
+                  <input type="file" id="skillImportFile" accept=".md,.zip" />
+                </div>
+                <div class="row">
+                  <select id="skillImportVisibility" aria-label="Import visibility">
+                    <option value="personal">personal (skills:write)</option>
+                    <option value="tenant">tenant (skills:admin)</option>
+                  </select>
+                  <button class="violet-btn" onclick="importSkillBundle()">Import Skill Package</button>
+                </div>
+                <div class="status-box hidden" id="skillImportStatus"></div>
+              </div>
+            </div>
+
+            <!-- Skill Library -->
+            <div class="card">
+              <div class="row" style="justify-content:space-between;">
+                <h2>
+                  <span class="nav-dot dot-skills"></span>
+                  <span>Visible Tenant &amp; Personal Skills</span>
+                </h2>
+                <button class="sm" onclick="refreshSkills()">Refresh</button>
+              </div>
+              <div class="item-grid" id="skillsLibraryList">
+                <div class="empty-state">No active skills visible for this principal yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Long-Term Memory -->
+      <section class="tab-view" id="tab-memory">
+        <div class="scroll-view">
+          <div class="separation-banner memory-banner">
+            <div>
+              <strong>Tenant- &amp; User-Namespaced Long-Term Memory</strong> — Persisted under <span class="mono">(tenant_id, user_id, profile|memories)</span> or <span class="mono">(tenant_id, *, org_rules)</span> with automatic PII redaction before every write.
+            </div>
+            <span class="pill emerald">GET &amp; POST /memory</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2>
+                <span class="nav-dot dot-memory"></span>
+                <span>Add Long-Term Memory</span>
+              </h2>
+              <div class="field">
+                <label for="memoryNamespace">Namespace</label>
+                <select id="memoryNamespace">
+                  <option value="profile">profile (user preferences)</option>
+                  <option value="memories" selected>memories (user episodic facts)</option>
+                  <option value="org_rules">org_rules (tenant-wide rules)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="memoryContent">Memory Content (automatically PII-redacted)</label>
+                <textarea id="memoryContent" rows="4" placeholder="e.g. Prefer concise executive bullet tables with exact page citations."></textarea>
+              </div>
+              <button class="emerald-btn" onclick="saveMemory()">Save Memory</button>
+              <div class="status-box hidden" id="memorySaveStatus"></div>
+            </div>
+
+            <div class="card">
+              <h2>
+                <span class="nav-dot dot-memory"></span>
+                <span>Search &amp; Inspect Memories</span>
+              </h2>
+              <form class="row" onsubmit="searchMemories(event)">
+                <input type="text" id="memorySearchInput" aria-label="Search long-term memories" style="flex:1;" placeholder="Filter memories by keyword or leave blank for recent..." />
+                <select id="memoryLimit" aria-label="Memory limit">
+                  <option value="5" selected>limit=5</option>
+                  <option value="10">limit=10</option>
+                  <option value="20">limit=20</option>
+                </select>
+                <button type="submit" class="emerald-btn">Search</button>
+              </form>
+              <div class="status-box err hidden" id="memoryErrorBox"></div>
+              <div class="item-grid" id="memoryList">
+                <div class="empty-state">No long-term memories loaded yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Approvals & Audit Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer hidden" id="governanceDrawer" aria-label="Approvals and Audit Drawer">
+    <div class="drawer-header">
+      <div class="row">
+        <strong>Approvals &amp; Tamper-Evident Audit</strong>
+      </div>
+      <button class="sm" onclick="closeDrawer()">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3>Tenant Approvals Inbox (hitl:approve)</h3>
+          <button class="sm" onclick="refreshApprovalsInbox()">Refresh</button>
+        </div>
+        <div class="item-grid" id="approvalsInboxList">
+          <div class="empty-state">Click Refresh to load pending tenant approvals.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3>Tenant Audit Trail (audit:read)</h3>
+          <div class="row">
+            <span class="pill" id="auditChainBadge">chain: —</span>
+            <button class="sm" onclick="refreshAuditLog()">Refresh</button>
+          </div>
+        </div>
+        <div id="auditMetaText" style="font-size:11px; color:var(--muted);"></div>
+        <div class="item-grid" id="auditEventsList">
+          <div class="empty-state">Click Refresh to load verified tenant audit events.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const SESSION_TOKEN_KEY = "corbel_v17_bearer_jwt";
+
+    const DEV_PERSONAS = {
+      operator: {
+        tenant_id: "acme-corp",
+        user_id: "operator-1",
+        scopes: ["chat:run", "docs:read", "docs:write", "skills:write", "mcp:read", "mcp:write"]
+      },
+      admin: {
+        tenant_id: "acme-corp",
+        user_id: "admin-1",
+        scopes: ["chat:run", "docs:read", "docs:write", "skills:write", "skills:admin", "mcp:admin", "mcp:read", "audit:read", "audit:verify"]
+      },
+      approver: {
+        tenant_id: "acme-corp",
+        user_id: "approver-1",
+        scopes: ["hitl:approve", "audit:read"]
+      },
+      analyst: {
+        tenant_id: "acme-corp",
+        user_id: "analyst-1",
+        scopes: ["chat:run", "docs:read", "mcp:read"]
+      }
+    };
+
+    const state = {
+      token: "",
+      claims: null,
+      devModeEnabled: false,
+      threads: [],
+      activeThreadId: null,
+      pendingActions: [],
+      skills: [],
+      pinnedSkill: ""
+    };
+
+    /* --- Safe DOM Helpers (createElement + textContent only) --- */
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function createEl(tag, opts = {}) {
+      const el = document.createElement(tag);
+      if (opts.className) el.className = opts.className;
+      if (opts.text !== undefined) el.textContent = String(opts.text);
+      if (opts.attrs) {
+        Object.entries(opts.attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      }
+      return el;
+    }
+
+    function showStatus(elId, message, variant = "ok") {
+      const el = document.getElementById(elId);
+      el.textContent = String(message);
+      el.className = `status-box ${variant}`;
+    }
+
+    function hideStatus(elId) {
+      const el = document.getElementById(elId);
+      el.className = "status-box hidden";
+      el.textContent = "";
+    }
+
+    /* --- JWT Decoding & Session Auth --- */
+    function decodeJwtPayload(token) {
+      try {
+        const parts = String(token || "").split(".");
+        if (parts.length < 2) return null;
+        let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        return JSON.parse(atob(b64));
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      return headers;
+    }
+
+    function setToken(rawToken) {
+      const cleaned = String(rawToken || "").trim().replace(/^Bearer\s+/i, "");
+      state.token = cleaned;
+      state.claims = decodeJwtPayload(cleaned);
+      if (cleaned) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, cleaned);
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+      document.getElementById("jwtInput").value = cleaned;
+      renderIdentity();
+    }
+
+    function renderIdentity() {
+      const tenantEl = document.getElementById("idTenant");
+      const userEl = document.getElementById("idUser");
+      const scopesEl = document.getElementById("idScopes");
+      clearEl(scopesEl);
+
+      if (!state.token || !state.claims) {
+        tenantEl.textContent = "—";
+        userEl.textContent = state.token ? "opaque-token" : "unauthenticated";
+        return;
+      }
+      tenantEl.textContent = String(state.claims.tenant_id || "—");
+      userEl.textContent = String(state.claims.sub || state.claims.user_id || "—");
+      const scopes = Array.isArray(state.claims.scopes) ? state.claims.scopes : [];
+      scopes.forEach(sc => {
+        scopesEl.appendChild(createEl("span", { className: "scope-chip", text: sc }));
+      });
+    }
+
+    async function applyManualJwt() {
+      const raw = document.getElementById("jwtInput").value;
+      setToken(raw);
+      if (state.token) {
+        appendChatMessage("system", "Applied manual Bearer JWT.");
+        await refreshAuthenticatedViews();
+      }
+    }
+
+    function clearJwt() {
+      setToken("");
+      appendChatMessage("system", "Cleared session JWT.");
+    }
+
+    function toggleAuthPanel() {
+      document.getElementById("authPanel").classList.toggle("hidden");
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("light");
+      document.getElementById("themeBtn").textContent = isLight ? "Dark" : "Light";
+    }
+
+    async function detectDevModeAndBootstrap() {
+      try {
+        const hRes = await fetch("/health");
+        if (hRes.ok) {
+          const hData = await hRes.json();
+          if (hData.version) {
+            document.getElementById("versionBadge").textContent = `API v${hData.version}`;
+          }
+        }
+      } catch (_e) {}
+
+      const stored = sessionStorage.getItem(SESSION_TOKEN_KEY);
+      if (stored) {
+        setToken(stored);
+      }
+
+      // Probe /auth/dev-token with a non-destructive check; 404 means dev mode is disabled
+      try {
+        const probe = await fetch("/auth/dev-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(DEV_PERSONAS.operator)
+        });
+        if (probe.status !== 404) {
+          state.devModeEnabled = true;
+          document.getElementById("devTokenControls").classList.remove("hidden");
+          if (!state.token && probe.ok) {
+            const data = await probe.json();
+            if (data.access_token) {
+              setToken(data.access_token);
+              appendChatMessage("system", "Dev mode detected: minted Operator JWT automatically.");
+            }
+          }
+        }
+      } catch (_e) {}
+
+      if (state.token) {
+        await refreshAuthenticatedViews();
+      }
+    }
+
+    async function mintDevToken() {
+      const key = document.getElementById("personaSelect").value;
+      const persona = DEV_PERSONAS[key] || DEV_PERSONAS.operator;
+      const res = await fetch("/auth/dev-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(persona)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        appendChatMessage("error", `Dev token mint failed (${res.status}): ${data.detail || "Unavailable"}`);
+        return;
+      }
+      setToken(data.access_token);
+      appendChatMessage("system", `Minted dev JWT for ${persona.user_id} (${persona.scopes.join(", ")}).`);
+      await refreshAuthenticatedViews();
+    }
+
+    async function refreshAuthenticatedViews() {
+      if (!state.activeThreadId) {
+        await createNewThread();
+      } else {
+        await refreshPendingForActiveThread();
+        await refreshThreadFiles();
+      }
+      await Promise.all([
+        refreshSkills(),
+        searchMemories(),
+        refreshApprovalsInbox()
+      ]);
+    }
+
+    /* --- Navigation & Drawer --- */
+    function switchTab(tabName) {
+      ["chat", "docs", "skills", "memory"].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
+        document.getElementById(`nav-${name}`).classList.toggle("active", name === tabName);
+      });
+      if (tabName === "skills" && state.token) refreshSkills();
+      if (tabName === "memory" && state.token) searchMemories();
+    }
+
+    function openDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("hidden");
+      document.getElementById("governanceDrawer").classList.remove("hidden");
+      if (state.token) {
+        refreshApprovalsInbox();
+        refreshAuditLog();
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.add("hidden");
+      document.getElementById("governanceDrawer").classList.add("hidden");
+    }
+
+    /* --- Chat & HITL Workspace --- */
+    function appendChatMessage(role, text) {
+      const box = document.getElementById("chatMessages");
+      const msg = createEl("div", { className: `msg ${role}`, text });
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderThreadList() {
+      const list = document.getElementById("threadList");
+      clearEl(list);
+      if (!state.threads.length) {
+        list.appendChild(createEl("li", { className: "empty-state", text: "No threads yet" }));
+        return;
+      }
+      state.threads.forEach(tid => {
+        const li = createEl("li", {
+          className: `thread-item${tid === state.activeThreadId ? " active" : ""}`,
+          text: tid
+        });
+        li.onclick = () => selectThread(tid);
+        list.appendChild(li);
+      });
+    }
+
+    async function selectThread(tid) {
+      state.activeThreadId = tid;
+      document.getElementById("activeThreadBadge").textContent = tid;
+      renderThreadList();
+      await refreshPendingForActiveThread();
+      await refreshThreadFiles();
+    }
+
+    async function createNewThread() {
+      if (!state.token) {
+        appendChatMessage("error", "Authenticate first to create a thread.");
+        return;
+      }
+      const res = await fetch("/threads", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        appendChatMessage("error", `Create thread failed (${res.status}): ${data.detail || "Error"}`);
+        return;
+      }
+      const tid = data.thread_id;
+      if (!state.threads.includes(tid)) state.threads.unshift(tid);
+      await selectThread(tid);
+      renderHitlCard([]);
+      appendChatMessage("system", `Created thread ${tid}.`);
+    }
+
+    async function refreshThreadFiles() {
+      const docsEl = document.getElementById("threadDocsList");
+      const workEl = document.getElementById("threadWorkList");
+      if (!state.token || !state.activeThreadId) return;
+      const res = await fetch(`/threads/${encodeURIComponent(state.activeThreadId)}/files`, {
+        headers: authHeaders()
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      docsEl.textContent = (data.docs && data.docs.length) ? data.docs.join(", ") : "None";
+      workEl.textContent = (data.work && data.work.length) ? data.work.join(", ") : "None";
+    }
+
+    async function connectMcpServer() {
+      const statusEl = document.getElementById("mcpStatus");
+      if (!state.token) {
+        statusEl.textContent = "Authenticate first.";
+        return;
+      }
+      const server_id = document.getElementById("mcpServerSelect").value;
+      statusEl.textContent = `Connecting ${server_id}...`;
+      const res = await fetch("/mcp/connect", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ server_id })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        statusEl.textContent = `Denied (${res.status}): ${data.detail || "Error"}`;
+        return;
+      }
+      statusEl.textContent = `Connected ${data.server} (${(data.tools || []).length} tools)`;
+      appendChatMessage("system", `Connected allowlisted MCP server "${data.server}" (${(data.tools || []).length} tools).`);
+    }
+
+    function onPinnedSkillChanged() {
+      const sel = document.getElementById("pinnedSkillSelect");
+      state.pinnedSkill = sel.value;
+      const badge = document.getElementById("pinnedSkillBadge");
+      if (state.pinnedSkill) {
+        badge.textContent = `Pinned: ${state.pinnedSkill}`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function pinSkillInChat(skillName) {
+      const sel = document.getElementById("pinnedSkillSelect");
+      sel.value = skillName;
+      onPinnedSkillChanged();
+      switchTab("chat");
+      appendChatMessage("system", `Pinned skill "${skillName}" for the next chat turn.`);
+    }
+
+    function renderHitlCard(actions, statusLabel = "pending") {
+      state.pendingActions = actions || [];
+      const card = document.getElementById("hitlCard");
+      const container = document.getElementById("hitlActionsContainer");
+      clearEl(container);
+
+      if (!state.pendingActions.length) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("hitlStatusPill").textContent = statusLabel;
+      state.pendingActions.forEach(action => {
+        const row = createEl("div", { className: "hitl-row" });
+        const head = createEl("div", { className: "hitl-row-head" });
+        const title = createEl("strong", { text: `${action.tool_name || "tool"} (${action.action_id || ""})` });
+
+        const sel = createEl("select", { attrs: { "data-action-id": String(action.action_id || "") } });
+        sel.appendChild(createEl("option", { text: "Approve", attrs: { value: "approve" } }));
+        sel.appendChild(createEl("option", { text: "Reject", attrs: { value: "reject" } }));
+
+        head.appendChild(title);
+        head.appendChild(sel);
+
+        const pre = createEl("pre", { text: JSON.stringify(action.arguments || {}, null, 2) });
+        row.appendChild(head);
+        row.appendChild(pre);
+        container.appendChild(row);
+      });
+      card.classList.remove("hidden");
+    }
+
+    function setAllHitlDecisions(val) {
+      document.querySelectorAll("#hitlActionsContainer select[data-action-id]").forEach(sel => {
+        sel.value = val;
+      });
+    }
+
+    async function refreshPendingForActiveThread() {
+      if (!state.token || !state.activeThreadId) return;
+      const res = await fetch(`/threads/${encodeURIComponent(state.activeThreadId)}/pending`, {
+        headers: authHeaders()
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const pending = data.pending;
+      if (pending && Array.isArray(pending.pending_actions) && pending.pending_actions.length) {
+        renderHitlCard(pending.pending_actions, pending.status || "pending");
+      } else {
+        renderHitlCard([]);
+      }
+    }
+
+    function handleTurnOutcome(data) {
+      if (data.reply) appendChatMessage("assistant", data.reply);
+      if (data.status === "interrupted") {
+        renderHitlCard(data.pending_actions || [], "interrupted");
+        refreshApprovalsInbox();
+      } else {
+        renderHitlCard([]);
+      }
+      refreshThreadFiles();
+    }
+
+    async function sendChatTurn(event) {
+      event.preventDefault();
+      if (!state.token) {
+        appendChatMessage("error", "Authenticate with a Bearer JWT before sending messages.");
+        return;
+      }
+      if (!state.activeThreadId) {
+        await createNewThread();
+        if (!state.activeThreadId) return;
+      }
+      const input = document.getElementById("chatInput");
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = "";
+
+      const tag = state.pinnedSkill ? ` [pinned_skill: ${state.pinnedSkill}]` : "";
+      appendChatMessage("user", `${message}${tag}`);
+
+      const btn = document.getElementById("chatSendBtn");
+      btn.disabled = true;
+      btn.textContent = "Running...";
+      try {
+        const payload = { message };
+        if (state.pinnedSkill) payload.pinned_skill = state.pinnedSkill;
+
+        const res = await fetch(`/threads/${encodeURIComponent(state.activeThreadId)}/chat`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          appendChatMessage("error", `Chat error (${res.status}): ${data.detail || "Request failed"}`);
+          if (res.status === 409) await refreshPendingForActiveThread();
+          return;
+        }
+        handleTurnOutcome(data);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send";
+      }
+    }
+
+    async function submitHitlDecisions() {
+      if (!state.activeThreadId || !state.token) return;
+      const decisions = {};
+      document.querySelectorAll("#hitlActionsContainer select[data-action-id]").forEach(sel => {
+        decisions[sel.getAttribute("data-action-id")] = sel.value;
+      });
+      const res = await fetch(`/threads/${encodeURIComponent(state.activeThreadId)}/resume`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ decisions })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        appendChatMessage("error", `HITL resume denied (${res.status}): ${data.detail || "Error"}`);
+        return;
+      }
+      appendChatMessage("system", `Submitted HITL decisions: ${JSON.stringify(decisions)}`);
+      handleTurnOutcome(data);
+      refreshApprovalsInbox();
+    }
+
+    async function abortActiveThread() {
+      if (!state.activeThreadId || !state.token) return;
+      const res = await fetch(`/threads/${encodeURIComponent(state.activeThreadId)}/abort`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ reason: "Aborted by operator from Corbel v17 UI." })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        appendChatMessage("error", `Abort failed (${res.status}): ${data.detail || "Error"}`);
+        return;
+      }
+      appendChatMessage("system", `Thread aborted: ${data.reply || "Pending actions cleared."}`);
+      renderHitlCard([]);
+      refreshApprovalsInbox();
+    }
+
+    /* --- Documents & Hybrid RAG Tab --- */
+    async function ingestDocument() {
+      hideStatus("ingestStatusBox");
+      if (!state.token) {
+        showStatus("ingestStatusBox", "Authenticate first (requires docs:write scope).", "err");
+        return;
+      }
+      const fileInput = document.getElementById("ragDocFile");
+      if (!fileInput.files.length) {
+        showStatus("ingestStatusBox", "Choose a reference document file first.", "err");
+        return;
+      }
+      const form = new FormData();
+      form.append("file", fileInput.files[0]);
+
+      const params = new URLSearchParams();
+      const docIdVal = document.getElementById("ragDocId").value.trim();
+      if (docIdVal) params.set("doc_id", docIdVal);
+      if (document.getElementById("ragAsyncToggle").checked) params.set("async_mode", "true");
+
+      const url = params.toString() ? `/documents/ingest?${params.toString()}` : "/documents/ingest";
+      const btn = document.getElementById("ingestDocBtn");
+      btn.disabled = true;
+      btn.textContent = "Ingesting...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: authHeaders(),
+          body: form
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 422) {
+          showStatus("ingestStatusBox", `422 Validation Error: ${data.detail || "Rejected upload."}`, "err");
+          return;
+        }
+        if (!res.ok) {
+          showStatus("ingestStatusBox", `Ingest failed (${res.status}): ${data.detail || "Error"}`, "err");
+          return;
+        }
+        fileInput.value = "";
+        if (res.status === 202 || data.status === "queued") {
+          showStatus(
+            "ingestStatusBox",
+            `202 Accepted — Queued async ingestion job\njob_id: ${data.job_id}\ndoc_id: ${data.doc_id}\ns3_uri: ${data.s3_uri}`,
+            "queued"
+          );
+        } else {
+          showStatus(
+            "ingestStatusBox",
+            `200 Indexed — doc_id: ${data.doc_id} | chunks_indexed: ${data.chunks_indexed} | corpus_epoch: ${data.corpus_epoch} | parser: ${data.parser || "docling"}`,
+            "ok"
+          );
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Index Document";
+      }
+    }
+
+    async function runRagQuery(event) {
+      event.preventDefault();
+      hideStatus("ragErrorBox");
+      if (!state.token) {
+        showStatus("ragErrorBox", "Authenticate first (requires docs:read scope).", "err");
+        return;
+      }
+      const query = document.getElementById("ragQueryInput").value.trim();
+      if (!query) return;
+      const top_k = Number(document.getElementById("ragTopK").value || 5);
+
+      const btn = document.getElementById("ragQueryBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      try {
+        const res = await fetch("/rag/query", {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ query, top_k })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showStatus("ragErrorBox", `RAG query failed (${res.status}): ${data.detail || "Error"}`, "err");
+          return;
+        }
+        renderRagResponse(data);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search";
+      }
+    }
+
+    function renderRagResponse(data) {
+      const tel = document.getElementById("ragTelemetryRow");
+      tel.classList.remove("hidden");
+
+      const cacheBadge = document.getElementById("ragCacheBadge");
+      cacheBadge.textContent = `cache_hit: ${Boolean(data.cache_hit)}`;
+      cacheBadge.className = data.cache_hit ? "pill emerald" : "pill";
+
+      document.getElementById("ragEpochBadge").textContent = `corpus_epoch: ${data.corpus_epoch ?? 0}`;
+      document.getElementById("ragAttemptsBadge").textContent = `attempts: ${data.attempts ?? 1}`;
+
+      const groundedBadge = document.getElementById("ragGroundedBadge");
+      groundedBadge.textContent = `grounded: ${Boolean(data.grounded)}`;
+      groundedBadge.className = data.grounded ? "pill emerald" : "pill amber";
+
+      const webBadge = document.getElementById("ragWebBadge");
+      webBadge.classList.toggle("hidden", !data.web_fallback_used);
+
+      const list = document.getElementById("ragResultsList");
+      clearEl(list);
+      const results = Array.isArray(data.results) ? data.results : [];
+      if (!results.length) {
+        list.appendChild(createEl("div", { className: "empty-state", text: "No matching chunks found in tenant corpus." }));
+        return;
+      }
+
+      results.forEach(item => {
+        const card = createEl("div", { className: "result-card" });
+        const meta = createEl("div", { className: "result-meta" });
+
+        const left = createEl("div", { className: "row" });
+        left.appendChild(createEl("span", { className: "pill mono", text: `${item.doc_id || "doc"} • p.${item.page ?? 0}` }));
+        if (item.section) {
+          left.appendChild(createEl("span", { className: "pill", text: item.section }));
+        }
+
+        const right = createEl("div", { className: "row" });
+        right.appendChild(createEl("span", { className: "pill mono", text: `rrf: ${item.rrf_score ?? 0}` }));
+        const isWeb = item.source === "web";
+        right.appendChild(createEl("span", {
+          className: isWeb ? "pill amber" : "pill cyan",
+          text: isWeb ? "source: web" : "source: corpus"
+        }));
+
+        meta.appendChild(left);
+        meta.appendChild(right);
+        card.appendChild(meta);
+        card.appendChild(createEl("div", { className: "result-text", text: item.text || "" }));
+        list.appendChild(card);
+      });
+    }
+
+    /* --- Skill Builder Tab --- */
+    async function refreshSkills() {
+      if (!state.token) return;
+      const res = await fetch("/skills", { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.skills = Array.isArray(data.skills) ? data.skills : [];
+      renderSkillPinner();
+      renderSkillsLibrary();
+    }
+
+    function renderSkillPinner() {
+      const sel = document.getElementById("pinnedSkillSelect");
+      const current = state.pinnedSkill;
+      clearEl(sel);
+      sel.appendChild(createEl("option", { text: "None (catalog progressive disclosure)", attrs: { value: "" } }));
+      state.skills.forEach(s => {
+        sel.appendChild(createEl("option", { text: `${s.name} (${s.visibility})`, attrs: { value: s.name } }));
+      });
+      if (state.skills.some(s => s.name === current)) {
+        sel.value = current;
+      } else {
+        state.pinnedSkill = "";
+      }
+      onPinnedSkillChanged();
+    }
+
+    function renderSkillsLibrary() {
+      const list = document.getElementById("skillsLibraryList");
+      clearEl(list);
+      if (!state.skills.length) {
+        list.appendChild(createEl("div", { className: "empty-state", text: "No visible skills registered yet." }));
+        return;
+      }
+      state.skills.forEach(s => {
+        const card = createEl("div", { className: "result-card" });
+        const head = createEl("div", { className: "result-meta" });
+
+        const left = createEl("div", { className: "row" });
+        left.appendChild(createEl("strong", { className: "mono", text: s.name }));
+        left.appendChild(createEl("span", { className: "pill violet", text: s.visibility }));
+
+        const pinBtn = createEl("button", { className: "sm violet-btn", text: "Pin in Chat" });
+        pinBtn.onclick = () => pinSkillInChat(s.name);
+
+        head.appendChild(left);
+        head.appendChild(pinBtn);
+        card.appendChild(head);
+        card.appendChild(createEl("div", { className: "result-text", text: s.description }));
+
+        if (Array.isArray(s.allowed_tools) && s.allowed_tools.length) {
+          const toolsRow = createEl("div", { className: "row" });
+          s.allowed_tools.forEach(t => {
+            toolsRow.appendChild(createEl("span", { className: "scope-chip", text: t }));
+          });
+          card.appendChild(toolsRow);
+        }
+        list.appendChild(card);
+      });
+    }
+
+    async function createSkill() {
+      hideStatus("skillFormStatus");
+      if (!state.token) {
+        showStatus("skillFormStatus", "Authenticate first.", "err");
+        return;
+      }
+      const name = document.getElementById("skillName").value.trim();
+      const description = document.getElementById("skillDesc").value.trim();
+      const instructions = document.getElementById("skillInstructions").value.trim();
+      const visibility = document.getElementById("skillVisibility").value;
+      const rawTools = document.getElementById("skillTools").value;
+      const allowed_tools = rawTools.split(",").map(t => t.trim()).filter(Boolean);
+
+      const res = await fetch("/skills", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ name, description, instructions, allowed_tools, visibility })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showStatus("skillFormStatus", `Error (${res.status}): ${data.detail || "Could not save skill"}`, "err");
+        return;
+      }
+      showStatus("skillFormStatus", `Saved skill "${data.name}" (${data.visibility}, id: ${data.skill_id}).`, "ok");
+      document.getElementById("skillName").value = "";
+      document.getElementById("skillDesc").value = "";
+      document.getElementById("skillInstructions").value = "";
+      document.getElementById("skillTools").value = "";
+      await refreshSkills();
+    }
+
+    async function importSkillBundle() {
+      hideStatus("skillImportStatus");
+      if (!state.token) {
+        showStatus("skillImportStatus", "Authenticate first.", "err");
+        return;
+      }
+      const fileInput = document.getElementById("skillImportFile");
+      if (!fileInput.files.length) {
+        showStatus("skillImportStatus", "Select a SKILL.md or .zip bundle first.", "err");
+        return;
+      }
+      const visibility = document.getElementById("skillImportVisibility").value;
+      const form = new FormData();
+      form.append("file", fileInput.files[0]);
+
+      const res = await fetch(`/skills/import?visibility=${encodeURIComponent(visibility)}`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: form
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showStatus("skillImportStatus", `Import failed (${res.status}): ${data.detail || "Invalid bundle"}`, "err");
+        return;
+      }
+      fileInput.value = "";
+      showStatus("skillImportStatus", `Imported skill "${data.name}" (${data.visibility}, id: ${data.skill_id}).`, "ok");
+      await refreshSkills();
+    }
+
+    /* --- Long-Term Memory Tab --- */
+    async function saveMemory() {
+      hideStatus("memorySaveStatus");
+      if (!state.token) {
+        showStatus("memorySaveStatus", "Authenticate first (requires chat:run scope).", "err");
+        return;
+      }
+      const namespace = document.getElementById("memoryNamespace").value;
+      const content = document.getElementById("memoryContent").value.trim();
+      if (!content) {
+        showStatus("memorySaveStatus", "Enter memory content first.", "err");
+        return;
+      }
+      const res = await fetch("/memory", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ namespace, content })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showStatus("memorySaveStatus", `Save failed (${res.status}): ${data.detail || "Error"}`, "err");
+        return;
+      }
+      document.getElementById("memoryContent").value = "";
+      showStatus("memorySaveStatus", `Saved redacted memory (${data.namespace}): ${data.content}`, "ok");
+      await searchMemories();
+    }
+
+    async function searchMemories(event) {
+      if (event) event.preventDefault();
+      hideStatus("memoryErrorBox");
+      if (!state.token) return;
+      const q = document.getElementById("memorySearchInput").value.trim();
+      const limit = Number(document.getElementById("memoryLimit").value || 5);
+      const params = new URLSearchParams({ q, limit: String(limit) });
+
+      const res = await fetch(`/memory?${params.toString()}`, { headers: authHeaders() });
+      const data = await res.json().catch(() => ({}));
+      const list = document.getElementById("memoryList");
+      clearEl(list);
+      if (!res.ok) {
+        showStatus("memoryErrorBox", `Memory query failed (${res.status}): ${data.detail || "Error"}`, "err");
+        return;
+      }
+      const items = Array.isArray(data.memories) ? data.memories : [];
+      if (!items.length) {
+        list.appendChild(createEl("div", { className: "empty-state", text: "No memories match this filter." }));
+        return;
+      }
+      items.forEach(m => {
+        const card = createEl("div", { className: "result-card" });
+        const meta = createEl("div", { className: "result-meta" });
+        meta.appendChild(createEl("span", { className: "pill emerald", text: m.namespace }));
+        meta.appendChild(createEl("span", { className: "pill mono", text: `${m.memory_id} • ${m.created_at || ""}` }));
+        card.appendChild(meta);
+        card.appendChild(createEl("div", { className: "result-text", text: m.content }));
+        list.appendChild(card);
+      });
+    }
+
+    /* --- Approvals & Audit Drawer --- */
+    async function refreshApprovalsInbox() {
+      const list = document.getElementById("approvalsInboxList");
+      const badge = document.getElementById("pendingCountBadge");
+      if (!state.token) return;
+      const res = await fetch("/approvals/pending?limit=50", { headers: authHeaders() });
+      const data = await res.json().catch(() => ({}));
+      clearEl(list);
+      if (!res.ok) {
+        badge.classList.add("hidden");
+        list.appendChild(createEl("div", { className: "empty-state", text: data.detail || "Requires hitl:approve scope." }));
+        return;
+      }
+      const approvals = Array.isArray(data.approvals) ? data.approvals : [];
+      badge.textContent = String(approvals.length);
+      badge.classList.toggle("hidden", approvals.length === 0);
+      if (!approvals.length) {
+        list.appendChild(createEl("div", { className: "empty-state", text: "No pending tenant approvals." }));
+        return;
+      }
+      approvals.forEach(item => {
+        const card = createEl("div", { className: "result-card" });
+        const meta = createEl("div", { className: "result-meta" });
+        meta.appendChild(createEl("strong", { className: "mono", text: item.thread_id }));
+        meta.appendChild(createEl("span", { className: "pill amber", text: item.status || "pending" }));
+        card.appendChild(meta);
+        card.appendChild(createEl("div", {
+          className: "result-text",
+          text: `Requester: ${item.requester_user_id || "—"} | Actions: ${(item.pending_actions || []).length}`
+        }));
+        const btn = createEl("button", { className: "sm primary", text: "Inspect in Chat" });
+        btn.onclick = async () => {
+          if (!state.threads.includes(item.thread_id)) state.threads.unshift(item.thread_id);
+          await selectThread(item.thread_id);
+          renderHitlCard(item.pending_actions || [], item.status || "pending");
+          closeDrawer();
+          switchTab("chat");
+        };
+        card.appendChild(btn);
+        list.appendChild(card);
+      });
+    }
+
+    async function refreshAuditLog() {
+      const list = document.getElementById("auditEventsList");
+      const chainBadge = document.getElementById("auditChainBadge");
+      const metaText = document.getElementById("auditMetaText");
+      if (!state.token) return;
+      const res = await fetch("/audit?limit=30", { headers: authHeaders() });
+      const data = await res.json().catch(() => ({}));
+      clearEl(list);
+      if (!res.ok) {
+        chainBadge.textContent = "chain: denied";
+        chainBadge.className = "pill amber";
+        metaText.textContent = "";
+        list.appendChild(createEl("div", { className: "empty-state", text: data.detail || "Requires audit:read scope." }));
+        return;
+      }
+      const valid = Boolean(data.chain_valid);
+      chainBadge.textContent = valid ? "chain_valid: TRUE" : "chain_valid: FALSE";
+      chainBadge.className = valid ? "pill emerald" : "pill red";
+      metaText.textContent = `mode=${data.verification_mode || "—"} | seq=${data.verified_from_seq ?? 0}..${data.verified_to_seq ?? 0}`;
+
+      const events = Array.isArray(data.events) ? data.events : [];
+      if (!events.length) {
+        list.appendChild(createEl("div", { className: "empty-state", text: "No audit events recorded yet." }));
+        return;
+      }
+      events.forEach(ev => {
+        const card = createEl("div", { className: "result-card" });
+        const meta = createEl("div", { className: "result-meta" });
+        meta.appendChild(createEl("strong", { className: "mono", text: `${ev.event_type}${ev.tool_name ? ` (${ev.tool_name})` : ""}` }));
+        const denied = String(ev.decision || "").startsWith("DENIED") || String(ev.decision || "").startsWith("FAILED");
+        meta.appendChild(createEl("span", { className: denied ? "pill red" : "pill emerald", text: ev.decision || "—" }));
+        card.appendChild(meta);
+        card.appendChild(createEl("div", {
+          className: "result-text",
+          text: `${ev.reason || ""} (actor: ${ev.actor_user_id || "—"})`
+        }));
+        list.appendChild(card);
+      });
+    }
+
+    detectDevModeAndBootstrap();
+  </script>
+</body>
+</html>

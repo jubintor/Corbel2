@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv*
+.runtime
+__pycache__
+*.pyc
+.pytest_cache
+.git
+.scannerwork
+coverage.xml
+pytest-report.xml
+*.sqlite
+audit_anchor.json
+web/node_modules
+web/.next
